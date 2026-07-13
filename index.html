@@ -1,0 +1,549 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Discord Tool v2</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#21262d;
+  --border:#30363d;--text:#e6edf3;--muted:#848d97;
+  --primary:#5865f2;--green:#3fb950;--red:#f85149;--yellow:#d29922;
+  --r:6px;
+}
+body{background:var(--bg);color:var(--text);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
+.wrap{max-width:1240px;margin:0 auto;padding:20px 14px}
+h1{font-size:19px;font-weight:700;margin-bottom:20px;display:flex;align-items:center;gap:9px}
+h1 i{width:10px;height:10px;border-radius:50%;background:var(--primary);display:inline-block}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:14px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r)}
+.ch{padding:12px 14px;border-bottom:1px solid var(--border);font-size:12px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;display:flex;align-items:center;justify-content:space-between}
+.cb{padding:14px}
+label{display:block;font-size:12px;color:var(--muted);margin-bottom:5px;font-weight:500}
+input[type=text],input[type=email],input[type=password],textarea,select{
+  width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r);
+  color:var(--text);padding:7px 10px;font-size:13px;outline:none;font-family:inherit;resize:vertical
+}
+input:focus,textarea:focus,select:focus{border-color:var(--primary)}
+input[type=range]{width:100%;accent-color:var(--primary);cursor:pointer}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:7px 14px;border-radius:var(--r);border:none;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .15s;width:100%}
+.btn:hover{opacity:.85}.btn:active{opacity:.7}.btn:disabled{opacity:.4;cursor:not-allowed}
+.bp{background:var(--primary);color:#fff}
+.bg-g{background:var(--green);color:#000;font-size:15px;padding:11px;font-weight:700}
+.bg-r{background:var(--red);color:#fff;font-size:15px;padding:11px;font-weight:700}
+.bo{background:transparent;color:var(--text);border:1px solid var(--border)}
+.sp{margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:4px;padding:1px 7px;border-radius:20px;font-size:11px;font-weight:600}
+.bge{background:rgba(63,185,80,.15);color:var(--green);border:1px solid rgba(63,185,80,.3)}
+.bre{background:rgba(248,81,73,.15);color:var(--red);border:1px solid rgba(248,81,73,.3)}
+.bmo{background:rgba(132,141,151,.15);color:var(--muted);border:1px solid rgba(132,141,151,.3)}
+.pulse::before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;display:inline-block;animation:p 1.2s infinite}
+@keyframes p{0%,100%{opacity:1}50%{opacity:.2}}
+.tog{position:relative;width:38px;height:21px;cursor:pointer}
+.tog input{opacity:0;width:0;height:0}
+.ts{position:absolute;inset:0;background:var(--bg3);border:1px solid var(--border);border-radius:21px;transition:.2s}
+.ts:before{content:'';position:absolute;width:15px;height:15px;left:2px;top:2px;background:var(--muted);border-radius:50%;transition:.2s}
+.tog input:checked+.ts{background:var(--primary);border-color:var(--primary)}
+.tog input:checked+.ts:before{transform:translateX(17px);background:#fff}
+.togrow{display:flex;align-items:center;justify-content:space-between;padding:5px 0}
+.sr{display:flex;align-items:center;gap:8px}
+.sv{min-width:32px;text-align:right;font-weight:700;color:var(--primary);font-family:monospace;font-size:13px}
+.clist{max-height:210px;overflow-y:auto;border:1px solid var(--border);border-radius:var(--r);background:var(--bg3)}
+.clist::-webkit-scrollbar{width:4px}.clist::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.ci{display:flex;align-items:center;gap:7px;padding:6px 10px;cursor:pointer;transition:background .1s;font-size:13px}
+.ci:hover{background:rgba(255,255,255,.04)}
+.ci input[type=checkbox]{accent-color:var(--primary);width:13px;height:13px;cursor:pointer}
+.cc{padding:4px 10px 2px;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700;background:rgba(0,0,0,.25);border-bottom:1px solid var(--border)}
+.log{height:260px;overflow-y:auto;font-family:monospace;font-size:12px;background:var(--bg3);border-radius:var(--r);padding:9px;border:1px solid var(--border)}
+.log::-webkit-scrollbar{width:4px}.log::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+.le{padding:2px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.lt{color:var(--muted);margin-right:5px}
+.ls{color:var(--green)}.le{color:var(--red)}.lw{color:var(--yellow)}.li{color:#79c0ff}
+.acc-row{display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-bottom:1px solid var(--border);font-size:13px}
+.acc-row:last-child{border-bottom:none}
+.del{background:none;border:none;color:var(--muted);cursor:pointer;font-size:16px;line-height:1;padding:2px 4px;border-radius:3px}
+.del:hover{color:var(--red);background:rgba(248,81,73,.1)}
+.mc{font-size:11px;color:var(--muted);text-align:right;margin-top:3px}
+.sbar{display:flex;align-items:center;gap:10px;padding:9px 14px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);margin-bottom:14px;font-size:13px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:100;align-items:center;justify-content:center}
+.modal-bg.open{display:flex}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);padding:20px;width:380px;max-width:95vw}
+.modal h2{font-size:15px;margin-bottom:14px}
+.info-box{background:rgba(88,101,242,.1);border:1px solid rgba(88,101,242,.3);border-radius:var(--r);padding:9px 12px;font-size:12px;color:#a5b4fc;margin-bottom:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1><i></i> Discord Tool <span style="font-size:12px;color:var(--muted);font-weight:400">v2</span></h1>
+
+<div id="sbar" class="sbar">
+  <span>Durum:</span>
+  <span id="loopBadge" class="badge bmo">Durdu</span>
+  <span style="flex:1"></span>
+  <span style="font-size:12px;color:var(--muted)" id="accCount">0 hesap</span>
+</div>
+
+<div class="grid">
+
+<!-- SOL -->
+<div style="display:flex;flex-direction:column;gap:14px">
+
+  <!-- HESAPLAR -->
+  <div class="card">
+    <div class="ch">Hesaplar <button class="btn bo" style="width:auto;padding:3px 10px;font-size:11px" onclick="openModal()">+ Ekle</button></div>
+    <div id="accList">
+      <div style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Henüz hesap yok</div>
+    </div>
+  </div>
+
+  <!-- SUNUCU & KANAL -->
+  <div class="card">
+    <div class="ch">Sunucular &amp; Kanallar <button class="btn bo" style="width:auto;padding:3px 10px;font-size:11px" onclick="loadGuilds()">&#8635;</button></div>
+    <div class="cb">
+      <div class="sp">
+        <label>Sunucu</label>
+        <select id="guildSel" onchange="loadChannels(this.value)"><option value="">-- Sunucu sec --</option></select>
+      </div>
+      <label>Kanallar</label>
+      <div id="chanList" class="clist" style="margin-bottom:8px">
+        <div style="padding:18px;text-align:center;color:var(--muted)">Sunucu secin</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn bo" style="font-size:11px;padding:4px" onclick="selAll()">Tumunu sec</button>
+        <button class="btn bo" style="font-size:11px;padding:4px" onclick="clrAll()">Temizle</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- AYARLAR -->
+  <div class="card">
+    <div class="ch">Ayarlar</div>
+    <div class="cb">
+      <div class="sp">
+        <label>Prefix (istege bagli)</label>
+        <input type="text" id="prefixIn" placeholder="ornek: @everyone ">
+      </div>
+      <div class="sp">
+        <label>Gecikme (saniye)</label>
+        <div class="sr">
+          <input type="range" id="delaySlider" min="1" max="120" value="3" oninput="upSlider(this.value)">
+          <span class="sv" id="delayVal">3s</span>
+        </div>
+      </div>
+      <div class="togrow">
+        <span>Typing efekti</span>
+        <label class="tog"><input type="checkbox" id="typingTog" checked><span class="ts"></span></label>
+      </div>
+      <div class="togrow">
+        <span>Sonsuz dongu</span>
+        <label class="tog"><input type="checkbox" id="loopTog" checked><span class="ts"></span></label>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- SAG -->
+<div style="display:flex;flex-direction:column;gap:14px">
+
+  <!-- MESAJLAR -->
+  <div class="card">
+    <div class="ch">Mesaj Tablosu <span style="font-size:11px;color:var(--muted);font-weight:400">Her satir = 1 mesaj</span></div>
+    <div class="cb">
+      <textarea id="msgArea" rows="10" placeholder="Merhaba!&#10;Bu bir test mesajidir.&#10;Her satir ayri gonderilir."></textarea>
+      <div id="msgCount" class="mc">0 mesaj</div>
+    </div>
+  </div>
+
+  <!-- BASLA / DURDUR -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+    <button class="btn bg-g" id="btnStart" onclick="startLoop()">&#9654; Basla</button>
+    <button class="btn bg-r" id="btnStop"  onclick="stopLoop()" disabled>&#9646; Durdur</button>
+  </div>
+
+  <!-- LOG -->
+  <div class="card">
+    <div class="ch">Canli Log <button class="btn bo" style="width:auto;padding:3px 10px;font-size:11px" onclick="document.getElementById('logBox').innerHTML=''">Temizle</button></div>
+    <div class="cb" style="padding:0"><div id="logBox" class="log"></div></div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<!-- GIRIS MODALI -->
+<div id="modalBg" class="modal-bg" onclick="if(event.target===this)closeModal()">
+<div class="modal">
+  <h2 id="modalTitle">Hesap Ekle</h2>
+
+  <!-- SEKME SECIMI (step1 ve token icin) -->
+  <div id="tabRow" style="display:flex;gap:0;margin-bottom:14px;border:1px solid var(--border);border-radius:var(--r);overflow:hidden">
+    <button id="tabPass" onclick="switchTab('pass')" style="flex:1;padding:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:var(--primary);color:#fff">E-posta / Sifre</button>
+    <button id="tabTok"  onclick="switchTab('tok')"  style="flex:1;padding:7px;border:none;cursor:pointer;font-size:13px;font-weight:600;background:var(--bg3);color:var(--muted)">Token ile Giris</button>
+  </div>
+
+  <!-- ADIM 1: email/sifre -->
+  <div id="step1">
+    <div class="info-box">E-posta ve sifreniz yalnizca local data.json dosyasinda saklanir.</div>
+    <div class="sp">
+      <label>E-posta</label>
+      <input type="email" id="loginEmail" placeholder="ornek@gmail.com" autocomplete="off">
+    </div>
+    <div class="sp">
+      <label>Sifre</label>
+      <input type="password" id="loginPass" placeholder="••••••••">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bp" id="loginBtn" onclick="doLogin()">Giris Yap</button>
+      <button class="btn bo" style="width:auto;padding:7px 14px" onclick="closeModal()">Iptal</button>
+    </div>
+  </div>
+
+  <!-- TOKEN ile giris -->
+  <div id="stepToken" style="display:none">
+    <div class="info-box" style="background:rgba(210,153,34,.1);border-color:rgba(210,153,34,.3);color:#f0c040">
+      <strong>Token nasil alinir?</strong><br>
+      Discord'u tarayicida ac &rarr; F12 &rarr; Network sekmesi &rarr; herhangi bir istege tikla &rarr; Request Headers &gt; Authorization degerini kopyala.
+    </div>
+    <div class="sp" style="margin-top:10px">
+      <label>Discord Token</label>
+      <input type="password" id="tokenInput" placeholder="OTkyM..." style="font-family:monospace">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bp" id="tokenBtn" onclick="doTokenLogin()">Ekle</button>
+      <button class="btn bo" style="width:auto;padding:7px 14px" onclick="closeModal()">Iptal</button>
+    </div>
+  </div>
+
+  <!-- ADIM 2: 2FA -->
+  <div id="step2" style="display:none">
+    <div class="info-box" style="margin-bottom:12px">
+      Hesabinizda 2 adimli dogrulama aktif. Google Authenticator veya benzeri uygulamanizdan 6 haneli kodu girin.
+    </div>
+    <div class="sp">
+      <label>2FA Kodu</label>
+      <input type="text" id="mfaCode" placeholder="000000" maxlength="8" style="font-family:monospace;font-size:20px;letter-spacing:8px;text-align:center" oninput="this.value=this.value.replace(/\D/g,'')">
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bp" id="mfaBtn" onclick="doMfa()">Dogrula</button>
+      <button class="btn bo" style="width:auto;padding:7px 14px" onclick="backToStep1()">Geri</button>
+    </div>
+  </div>
+
+  <!-- ADIM 3: CAPTCHA -->
+  <div id="stepCaptcha" style="display:none">
+    <div class="info-box" style="margin-bottom:12px">
+      Discord sizden güvenlik dogrulamasi istiyor. Asagidaki kutucugu isaretleyip cozun.
+    </div>
+    <div style="display:flex;justify-content:center;margin-bottom:14px">
+      <div id="hcaptcha-widget" style="min-height:78px"></div>
+    </div>
+    <div style="display:flex;gap:8px">
+      <button class="btn bp" id="captchaBtn" onclick="backToStep1()">Iptal / Geri</button>
+    </div>
+  </div>
+
+</div>
+</div>
+
+<script src="https://hcaptcha.com/1/api.js" async defer></script>
+<script>
+var selChans = {};
+var mfaTicket = '';
+var mfaEmail  = '';
+
+/* --- MODAL SEKME --- */
+function switchTab(which){
+  document.getElementById('tabPass').style.background = which==='pass'?'var(--primary)':'var(--bg3)';
+  document.getElementById('tabPass').style.color     = which==='pass'?'#fff':'var(--muted)';
+  document.getElementById('tabTok').style.background   = which==='tok'?'var(--primary)':'var(--bg3)';
+  document.getElementById('tabTok').style.color       = which==='tok'?'#fff':'var(--muted)';
+  document.getElementById('step1').style.display       = which==='pass'?'':'none';
+  document.getElementById('stepToken').style.display   = which==='tok'?'':'none';
+  document.getElementById('step2').style.display       = 'none';
+  document.getElementById('stepCaptcha').style.display = 'none';
+  document.getElementById('modalTitle').textContent = 'Hesap Ekle';
+}
+
+function openModal(){
+  document.getElementById('modalBg').classList.add('open');
+  switchTab('pass');
+  document.getElementById('loginEmail').focus();
+}
+function closeModal(){
+  document.getElementById('modalBg').classList.remove('open');
+  mfaTicket = '';
+  mfaEmail  = '';
+  switchTab('pass');
+  document.getElementById('loginBtn').disabled = false;
+  document.getElementById('loginBtn').textContent = 'Giris Yap';
+  document.getElementById('loginEmail').value = '';
+  document.getElementById('loginPass').value  = '';
+  document.getElementById('mfaCode').value    = '';
+  document.getElementById('tokenInput').value = '';
+  document.getElementById('stepCaptcha').style.display = 'none';
+  var hc = document.getElementById('hcaptcha-widget');
+  if(hc) hc.innerHTML = '';
+}
+function backToStep1(){
+  mfaTicket = '';
+  switchTab('pass');
+}
+
+/* --- TOKEN ILE GIRIS --- */
+async function doTokenLogin(){
+  var token = document.getElementById('tokenInput').value.trim();
+  if(!token){ alert('Token girin'); return; }
+  var btn = document.getElementById('tokenBtn');
+  btn.disabled = true; btn.textContent = 'Ekleniyor...';
+  var r = await api('/api/accounts/token','POST',{token:token});
+  btn.disabled = false; btn.textContent = 'Ekle';
+  if(r.error){ alert('Hata: ' + r.error); return; }
+  alert('Eklendi: ' + r.username);
+  closeModal(); loadAccounts(); loadGuilds();
+}
+
+/* --- GIRIS (e-posta/sifre) --- */
+async function doLogin(){
+  var email = document.getElementById('loginEmail').value.trim();
+  var pass  = document.getElementById('loginPass').value;
+  if(!email || !pass){ alert('E-posta ve sifre girin'); return; }
+  var btn = document.getElementById('loginBtn');
+  btn.disabled = true; btn.textContent = 'Giris yapiliyor...';
+  var r = await api('/api/accounts/login','POST',{email:email, password:pass});
+  btn.disabled = false; btn.textContent = 'Giris Yap';
+  if(r.error){ alert('Hata: ' + r.error); return; }
+
+  if(r.captcha){
+    showCaptcha(r.sitekey, email);
+    return;
+  }
+  if(r.mfa){
+    mfaTicket = r.ticket;
+    mfaEmail  = email;
+    document.getElementById('step1').style.display = 'none';
+    document.getElementById('step2').style.display = '';
+    document.getElementById('modalTitle').textContent = '2FA Dogrulama';
+    document.getElementById('mfaCode').focus();
+    return;
+  }
+  alert('Eklendi: ' + r.username);
+  closeModal(); loadAccounts(); loadGuilds();
+}
+
+/* --- CAPTCHA --- */
+var captchaEmail = '';
+function showCaptcha(sitekey, email){
+  captchaEmail = email;
+  document.getElementById('step1').style.display = 'none';
+  document.getElementById('step2').style.display = 'none';
+  document.getElementById('stepToken').style.display = 'none';
+  document.getElementById('tabRow').style.display = 'none';
+  document.getElementById('stepCaptcha').style.display = '';
+  document.getElementById('modalTitle').textContent = 'Guvellik Dogrulama';
+  var hc = document.getElementById('hcaptcha-widget');
+  hc.innerHTML = '';
+  try{
+    hcaptcha.render(hc, {
+      sitekey: sitekey,
+      callback: function(token){ onCaptchaSolve(token); }
+    });
+  }catch(e){
+    alert('Captcha yuklenemedi, sayfayi yenileyin. Alternatif olarak Token ile giris yapin.');
+    backToStep1();
+  }
+}
+
+async function onCaptchaSolve(token){
+  var btn = document.getElementById('captchaBtn');
+  btn.disabled = true; btn.textContent = 'Dogrulanıyor...';
+  var r = await api('/api/accounts/captcha','POST',{email:captchaEmail, captcha_key:token});
+  btn.disabled = false; btn.textContent = 'Tekrar Dene';
+
+  if(r.error){
+    if(r.captcha){
+      alert('Captcha dogrulanamadi: ' + r.error);
+      var hc = document.getElementById('hcaptcha-widget');
+      if(hc) hc.innerHTML = '';
+      try{ hcaptcha.render(hc, {sitekey: r.sitekey, callback: function(t){ onCaptchaSolve(t); }}); }catch(e){}
+      return;
+    }
+    alert('Hata: ' + r.error);
+    backToStep1();
+    return;
+  }
+
+  if(r.mfa){
+    mfaTicket = r.ticket;
+    mfaEmail  = captchaEmail;
+    document.getElementById('stepCaptcha').style.display = 'none';
+    document.getElementById('step2').style.display = '';
+    document.getElementById('modalTitle').textContent = '2FA Dogrulama';
+    document.getElementById('mfaCode').focus();
+    return;
+  }
+
+  alert('Eklendi: ' + r.username);
+  closeModal(); loadAccounts(); loadGuilds();
+}
+
+/* --- 2FA --- */
+async function doMfa(){
+  var code = document.getElementById('mfaCode').value.trim();
+  if(code.length < 6){ alert('6 haneli kodu tam girin'); return; }
+  var btn = document.getElementById('mfaBtn');
+  btn.disabled = true; btn.textContent = 'Dogrulaniyor...';
+  var r = await api('/api/accounts/mfa','POST',{ticket:mfaTicket, code:code, email:mfaEmail});
+  btn.disabled = false; btn.textContent = 'Dogrula';
+  if(r.error){ alert('Hata: ' + r.error + '\nKodu tekrar deneyin.'); document.getElementById('mfaCode').value=''; document.getElementById('mfaCode').focus(); return; }
+  alert('Eklendi: ' + r.username);
+  closeModal(); loadAccounts(); loadGuilds();
+}
+
+/* --- HESAPLAR --- */
+async function loadAccounts(){
+  var accs = await api('/api/accounts');
+  var box  = document.getElementById('accList');
+  document.getElementById('accCount').textContent = (accs.length||0) + ' hesap';
+  if(!accs || !accs.length){ box.innerHTML='<div style="padding:16px;text-align:center;color:var(--muted);font-size:13px">Henuz hesap yok</div>'; return; }
+  var html = '';
+  for(var a of accs){
+    html += '<div class="acc-row">' +
+      '<div><span class="badge ' + (a.online?'bge':'bmo') + '" style="margin-right:7px">' + (a.online?'&#9679;&nbsp;Cevrimici':'Cevrimdisi') + '</span>' +
+      '<span style="font-weight:600">' + esc(a.username) + '</span>' +
+      '<span style="color:var(--muted);font-size:12px;margin-left:6px">' + esc(a.email) + '</span></div>' +
+      '<button class="del" onclick="delAccount(\'' + a.id + '\')" title="Sil">&#x2715;</button>' +
+      '</div>';
+  }
+  box.innerHTML = html;
+}
+
+async function delAccount(id){
+  if(!confirm('Hesabi kaldir?')) return;
+  await api('/api/accounts/'+id,'DELETE');
+  loadAccounts();
+}
+
+/* --- SUNUCU / KANAL --- */
+async function loadGuilds(){
+  var gs = await api('/api/guilds');
+  var s  = document.getElementById('guildSel');
+  s.innerHTML = '<option value="">-- Sunucu sec --</option>';
+  (gs||[]).forEach(function(g){ var o=document.createElement('option'); o.value=g.id; o.textContent=g.name; s.appendChild(o); });
+}
+
+async function loadChannels(gid){
+  if(!gid) return;
+  var cs  = await api('/api/channels/'+gid);
+  var box = document.getElementById('chanList');
+  box.innerHTML = '';
+  var lastCat = null;
+  (cs||[]).forEach(function(ch){
+    if(ch.parentName !== lastCat){
+      lastCat = ch.parentName;
+      if(ch.parentName){ var d=document.createElement('div'); d.className='cc'; d.textContent=ch.parentName; box.appendChild(d); }
+    }
+    var l = document.createElement('label'); l.className = 'ci';
+    var chk = document.createElement('input'); chk.type='checkbox'; chk.value=ch.id;
+    if(selChans[ch.id]) chk.checked=true;
+    chk.addEventListener('change', function(){ if(this.checked) selChans[this.value]=true; else delete selChans[this.value]; });
+    l.appendChild(chk);
+    var t = document.createTextNode(' #'+ch.name); l.appendChild(t);
+    box.appendChild(l);
+  });
+}
+
+function selAll(){ document.querySelectorAll('#chanList input[type=checkbox]').forEach(function(c){ c.checked=true; selChans[c.value]=true; }); }
+function clrAll(){ document.querySelectorAll('#chanList input[type=checkbox]').forEach(function(c){ c.checked=false; }); selChans={}; }
+
+/* --- AYARLAR --- */
+function upSlider(v){ document.getElementById('delayVal').textContent = v+'s'; }
+
+async function saveConfig(){
+  var lines = document.getElementById('msgArea').value.split('\n').filter(function(l){ return l.trim(); });
+  await api('/api/config','POST',{
+    messages: lines,
+    targetChannels: Object.keys(selChans),
+    delay: parseInt(document.getElementById('delaySlider').value),
+    typing: document.getElementById('typingTog').checked,
+    prefix: document.getElementById('prefixIn').value,
+    loop:   document.getElementById('loopTog').checked
+  });
+}
+
+/* --- BASLA / DURDUR --- */
+async function startLoop(){
+  await saveConfig();
+  var r = await api('/api/start','POST');
+  if(r.error){ alert('Hata: '+r.error); return; }
+  document.getElementById('btnStart').disabled=true;
+  document.getElementById('btnStop').disabled=false;
+}
+async function stopLoop(){
+  await api('/api/stop','POST');
+  document.getElementById('btnStart').disabled=false;
+  document.getElementById('btnStop').disabled=true;
+}
+
+/* --- POLL --- */
+function renderLogs(ls){
+  var html='';
+  (ls||[]).forEach(function(l){
+    var cls = l.type==='success'?'ls': l.type==='error'?'le': l.type==='warn'?'lw':'li';
+    html += '<div class="le"><span class="lt">'+esc(l.time)+'</span><span class="'+cls+'">'+esc(l.msg)+'</span></div>';
+  });
+  document.getElementById('logBox').innerHTML = html;
+}
+
+async function poll(){
+  var d = await api('/api/status');
+  if(!d) return;
+  var lb = document.getElementById('loopBadge');
+  if(d.running){
+    lb.className='badge bge pulse'; lb.textContent='Calisiyor';
+    document.getElementById('btnStart').disabled=true;
+    document.getElementById('btnStop').disabled=false;
+  } else {
+    lb.className='badge bmo'; lb.textContent='Durdu';
+    document.getElementById('btnStart').disabled=false;
+    document.getElementById('btnStop').disabled=true;
+  }
+  renderLogs(d.logs);
+}
+
+/* --- YARDIMCI --- */
+async function api(url, method, body){
+  method = method||'GET';
+  try{
+    var opts = {method:method, headers:{'Content-Type':'application/json'}};
+    if(body) opts.body = JSON.stringify(body);
+    var r = await fetch(url, opts);
+    return r.json();
+  }catch(e){ return {}; }
+}
+function esc(t){ return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+/* --- BASLANGIC --- */
+async function init(){
+  var cfg = await api('/api/config');
+  if(cfg.messages) document.getElementById('msgArea').value = cfg.messages.join('\n');
+  if(cfg.delay){ document.getElementById('delaySlider').value=cfg.delay; upSlider(cfg.delay); }
+  if(cfg.typing!=null) document.getElementById('typingTog').checked = cfg.typing;
+  if(cfg.prefix)  document.getElementById('prefixIn').value = cfg.prefix;
+  if(cfg.loop!=null) document.getElementById('loopTog').checked = cfg.loop;
+  if(cfg.targetChannels) cfg.targetChannels.forEach(function(id){ selChans[id]=true; });
+  document.getElementById('msgArea').addEventListener('input',function(){
+    var n = this.value.split('\n').filter(function(l){ return l.trim(); }).length;
+    document.getElementById('msgCount').textContent = n+' mesaj';
+  });
+  loadAccounts();
+}
+
+init();
+setInterval(poll, 2000);
+setInterval(loadAccounts, 10000);
+</script>
+</body>
+</html>
